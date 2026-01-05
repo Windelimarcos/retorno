@@ -1,0 +1,5 @@
+yfinance
+multitasking
+streamlit
+pandas
+matplotlib

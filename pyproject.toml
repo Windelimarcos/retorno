@@ -1,0 +1,13 @@
+[project]
+name = "retorno"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.10.8",
+    "multitasking>=0.0.12",
+    "pandas>=2.3.3",
+    "streamlit>=1.52.2",
+    "yfinance>=1.0",
+]
