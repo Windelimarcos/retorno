@@ -12,7 +12,7 @@ Esta ferramenta simula o crescimento do seu patrimônio em Ações e FIIs brasil
 # Sidebar inputs
 st.sidebar.header("Parâmetros")
 
-ticker = st.sidebar.text_input("Ticker do Ativo (ex: ITUB4, PETR4, HGLG11)", value="ITUB4").upper()
+ticker = st.sidebar.text_input("Ticker do Ativo (ex: ITUB4, PETR4, HGLG11, IBOV)", value="ITUB4").upper()
 initial_amount = st.sidebar.number_input("Investimento Inicial (R$)", value=1000.0, min_value=100.0)
 start_date = st.sidebar.date_input("Data de Início", value=pd.to_datetime("2010-01-01"))
 

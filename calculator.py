@@ -6,19 +6,33 @@ def fetch_data(ticker):
     """
     Fetches historical data and dividends for a given ticker.
     Adds '.SA' if not present for Brazilian stocks.
+    Handles Brazilian indices like IBOV (^BVSP).
     """
-    if not ticker.endswith('.SA'):
+    # Map common Brazilian indices to their Yahoo Finance tickers
+    index_map = {
+        'IBOV': '^BVSP',
+        'IBOVESPA': '^BVSP',
+        'IFIX': 'IFIX.SA',
+        'IBXX': '^BVSP',  # Secondary market
+    }
+
+    # Check if it's a known index
+    ticker_upper = ticker.upper()
+    if ticker_upper in index_map:
+        ticker = index_map[ticker_upper]
+    # Don't add .SA to indices (starting with ^) or already formatted tickers
+    elif not ticker.startswith('^') and not ticker.endswith('.SA'):
         ticker += '.SA'
-    
+
     stock = yf.Ticker(ticker)
-    
+
     # Use auto_adjust=True (default) to get split-adjusted prices
     # This is the correct approach for calculating returns
     history = stock.history(period="max", auto_adjust=True)
-    
+
     # Get dividends separately - these are already adjusted for splits
     dividends = stock.dividends
-    
+
     return history, dividends, stock
 
 def calculate_return(ticker, initial_amount, start_date):
@@ -38,10 +52,16 @@ def calculate_return(ticker, initial_amount, start_date):
         pd.DataFrame: Daily value history.
     """
     history, dividends, stock = fetch_data(ticker)
-    
-    # Ensure index is timezone-naive
-    history.index = history.index.tz_localize(None)
-    dividends.index = dividends.index.tz_localize(None)
+
+    # Check if data was found
+    if history.empty:
+        return None, None
+
+    # Ensure index is timezone-naive (handle both timezone-aware and naive indices)
+    if hasattr(history.index, 'tz') and history.index.tz is not None:
+        history.index = history.index.tz_localize(None)
+    if hasattr(dividends.index, 'tz') and dividends.index.tz is not None:
+        dividends.index = dividends.index.tz_localize(None)
     
     # Filter for start date
     start_date = pd.to_datetime(start_date)
